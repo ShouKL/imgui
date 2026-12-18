@@ -316,6 +316,21 @@ static int ImGui_ImplGlfw_TranslateUntranslatedKey(int key, int scancode)
     // This won't cover edge cases but this is at least going to cover common cases.
     if (key >= GLFW_KEY_KP_0 && key <= GLFW_KEY_KP_EQUAL)
         return key;
+    // 只对"需要按名字回译"的字符键调用 glfwGetKeyName。
+    // 右 Alt / 右 Ctrl / 右 Shift 等扩展键的 scancode 带 0x100 位（如 0x138 / 0x136），
+    // GLFW 的 keycodes 表里没有对应项，会报 "Invalid scancode"。
+    if (scancode & 0x100)
+        return key;
+    const bool want_name = (key >= GLFW_KEY_0 && key <= GLFW_KEY_9) ||
+                           (key >= GLFW_KEY_A && key <= GLFW_KEY_Z) ||
+                           key == GLFW_KEY_GRAVE_ACCENT || key == GLFW_KEY_MINUS ||
+                           key == GLFW_KEY_EQUAL || key == GLFW_KEY_LEFT_BRACKET ||
+                           key == GLFW_KEY_RIGHT_BRACKET || key == GLFW_KEY_BACKSLASH ||
+                           key == GLFW_KEY_COMMA || key == GLFW_KEY_SEMICOLON ||
+                           key == GLFW_KEY_APOSTROPHE || key == GLFW_KEY_PERIOD ||
+                           key == GLFW_KEY_SLASH;
+    if (!want_name)
+        return key;
     const char* key_name = glfwGetKeyName(key, scancode);
     if (key_name && key_name[0] != 0 && key_name[1] == 0)
     {

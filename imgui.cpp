@@ -8684,6 +8684,14 @@ static void ImGui::ErrorCheckEndFrameSanityChecks()
     {
         if (g.CurrentWindowStack.Size > 1)
         {
+            // ROBOTUI_WINSTACK: 打印未闭合窗口名
+            for (int n = 1; n < g.CurrentWindowStack.Size; ++n)
+            {
+                ImGuiWindow* ucw = g.CurrentWindowStack[n].Window;
+                fprintf(stderr, "[IMGUI] unclosed window [%d]: '%s'\n", n, ucw && ucw->Name ? ucw->Name : "?");
+            }
+            fflush(stderr);
+
             IM_ASSERT_USER_ERROR(g.CurrentWindowStack.Size == 1, "Mismatched Begin/BeginChild vs End/EndChild calls: did you forget to call End/EndChild?");
             while (g.CurrentWindowStack.Size > 1)
                 End();
